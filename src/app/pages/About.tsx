@@ -235,7 +235,7 @@ export default function About() {
         </div>
       </section>
 
-      {/* full-width team image */}
+      {/* full-width team image 
       <section className="px-3 pb-24 lg:px-6 lg:pb-40">
         <div className="grid h-[75vh] min-h-[30rem] w-full place-items-center rounded-3xl border-2 border-dashed border-[#000509]/40 text-center lg:h-[100vh]">
           <div>
@@ -245,7 +245,7 @@ export default function About() {
         </div>
       </section>
 
-      <Leaders />
+      <Leaders />*/}
 
       {/* team */}
       <section className={`bg-[#F7F7F7] ${pad} pb-28 lg:pb-44`}>
