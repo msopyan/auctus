@@ -235,18 +235,6 @@ export default function About() {
         </div>
       </section>
 
-      {/* full-width team image 
-      <section className="px-3 pb-24 lg:px-6 lg:pb-40">
-        <div className="grid h-[75vh] min-h-[30rem] w-full place-items-center rounded-3xl border-2 border-dashed border-[#000509]/40 text-center lg:h-[100vh]">
-          <div>
-            <ImageIcon className="mx-auto mb-3 size-10" />
-            <p className="text-sm font-bold uppercase tracking-wider">Full-width team photo placeholder</p>
-          </div>
-        </div>
-      </section>
-
-      <Leaders />*/}
-
       {/* team */}
       <section className={`bg-[#F7F7F7] ${pad} pb-28 lg:pb-44`}>
         <div className="mx-auto max-w-[1800px]">
