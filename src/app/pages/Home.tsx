@@ -4,7 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { EngineCard } from "../components/EngineCard";
-import { cases, engines, img } from "../data";
+import { engines, img } from "../data";
+import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Br, Btn, Eyebrow, Reveal, display, gradient, pad, sans, serif } from "../ui";
 
 /* ------------------------------------------------------------------ */
@@ -26,8 +27,8 @@ export function TrailSection({ className, children }: { className: string; child
   const lastIdx = useRef(-1);
   const [items, setItems] = useState<{ id: number; x: number; y: number; src: string; kind: string; r: number }[]>([]);
 
-  const lastPhoto = useRef<string>();
-  const lastMascot = useRef<string>();
+  const lastPhoto = useRef<string | undefined>(undefined);
+  const lastMascot = useRef<string | undefined>(undefined);
 
   const spawn = (e: React.PointerEvent, force: boolean) => {
     if (!ref.current) return;
@@ -149,88 +150,158 @@ function meter(v: string) {
   return Math.round(Math.min(Math.max(r, 0.15), 1) * 100);
 }
 
+
 function Featured() {
   const navigate = useNavigate();
-  const list = cases.map((c) => ({
-    slug: c.slug,
-    brand: c.brand,
-    tag: engines.find((e) => e.key === c.engines[0])!.alias,
-    metrics: c.metrics,
-    photo: c.photo,
-  }));
+  const { cases } = useSiteContent();
+
+  const list = cases
+    .filter((c) => c.onHome)
+    .map((c) => ({
+      slug: c.slug,
+      brand: c.brand,
+      tag: engines.find((e) => e.key === c.engines[0])?.alias ?? "Auctus",
+      metrics: c.metrics,
+      photo: c.photo,
+      focus: c.focus,
+    }));
+
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIdx((i) => (i + 1) % list.length), 3800);
-    return () => clearInterval(t);
-  }, [paused, list.length]);
   const n = list.length;
+  const activeIdx = n > 0 ? idx % n : 0;
+
+  useEffect(() => {
+    if (paused || n <= 1) return;
+
+    const t = setInterval(() => {
+      setIdx((i) => (i + 1) % n);
+    }, 3800);
+
+    return () => clearInterval(t);
+  }, [paused, n]);
 
   return (
     <section className="overflow-hidden bg-[#000509] py-28 text-[#F7F7F7] lg:py-40">
       <div className={`${pad} mx-auto max-w-[1800px]`}>
         <Eyebrow className="mb-6 text-[#FF4C00]">Not to miss, made to share.</Eyebrow>
+
         <div className="flex flex-wrap items-end justify-between gap-8">
           <h2 className={`${display} text-[clamp(4rem,13vw,15rem)]`}>
             <Link to="/archive" className="transition-opacity hover:opacity-80">
               Our <Alt className="text-[#FF4C00]">Archive</Alt>
             </Link>
           </h2>
-          <div className="mb-3 flex items-center gap-2">
-            <button aria-label="Previous" onClick={() => setIdx((idx - 1 + n) % n)} className="grid size-14 place-items-center rounded-2xl bg-[#F7F7F7] text-[#000509] transition-colors hover:bg-[#FF4C00]"><ArrowLeft /></button>
-            <button aria-label="Next" onClick={() => setIdx((idx + 1) % n)} className="grid size-14 place-items-center rounded-2xl bg-[#F7F7F7] text-[#000509] transition-colors hover:bg-[#FF4C00]"><ArrowRight /></button>
-          </div>
+
+          {n > 1 && (
+            <div className="mb-3 flex items-center gap-2">
+              <button
+                aria-label="Previous"
+                onClick={() => setIdx((activeIdx - 1 + n) % n)}
+                className="grid size-14 place-items-center rounded-2xl bg-[#F7F7F7] text-[#000509] transition-colors hover:bg-[#FF4C00]"
+              >
+                <ArrowLeft />
+              </button>
+              <button
+                aria-label="Next"
+                onClick={() => setIdx((activeIdx + 1) % n)}
+                className="grid size-14 place-items-center rounded-2xl bg-[#F7F7F7] text-[#000509] transition-colors hover:bg-[#FF4C00]"
+              >
+                <ArrowRight />
+              </button>
+            </div>
+          )}
         </div>
       </div>
 
-      <div
-        className="relative mx-auto mt-14 h-[26rem] w-full [perspective:1600px] sm:h-[32rem] lg:h-[38rem]"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-      >
-        {list.map((s, i) => {
-          let off = i - idx;
-          if (off > n / 2) off -= n;
-          if (off < -n / 2) off += n;
-          const abs = Math.abs(off);
-          return (
-            <motion.button
-              key={s.brand}
-              onClick={() => (i === idx ? navigate(`/archive/${s.slug}`) : setIdx(i))}
-              aria-label={i === idx ? `View ${s.brand} project` : `Show ${s.brand}`}
-                            animate={{
-                x: `${off * 58}%`,
-                rotateY: off * -32,
-                scale: 1 - abs * 0.12,
-                opacity: abs > 2 ? 0 : 1,
-                zIndex: 10 - abs,
-              }}
-              transition={{ type: "spring", stiffness: 120, damping: 20 }}
-              className="absolute left-1/2 top-0 cursor-pointer aspect-[1.35] h-full max-w-[86vw] -translate-x-1/2 overflow-hidden rounded-3xl bg-[#012E56] text-left"
-            >
-              <img src={s.photo} alt="" className="absolute inset-0 h-full w-full object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#000509]/90 via-transparent to-transparent" />
-              <span className="absolute left-4 top-4 rounded-full bg-[#F7F7F7] px-3 py-1.5 text-sm font-bold text-[#000509]">{s.tag}</span>
-              <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8">
-                <p className={`${display} text-[clamp(2rem,4vw,3.8rem)]`}>{s.brand}</p>
-                <p className="mb-3 mt-4 text-xs font-bold uppercase tracking-wider text-[#F7F7F7]/70">Improvement by Auctus</p>
-                <div className="grid grid-cols-3 gap-3 lg:gap-6">
-                  {s.metrics.map((m) => (
-                    <div key={m.l}>
-                      <p className={`${display} text-[clamp(1.7rem,3.4vw,3.6rem)] text-[#FF4C00]`}>{m.v}</p>
-                      <div className="mt-2 h-1.5 w-full bg-[#F7F7F7]/25">
-                        <div className="h-full bg-[#FF4C00]" style={{ width: `${meter(m.v)}%` }} />
+      {n > 0 ? (
+        <div
+          className="relative mx-auto mt-14 h-[26rem] w-full [perspective:1600px] sm:h-[32rem] lg:h-[38rem]"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+        >
+          {list.map((s, i) => {
+            let off = i - activeIdx;
+            if (off > n / 2) off -= n;
+            if (off < -n / 2) off += n;
+
+            const abs = Math.abs(off);
+
+            return (
+              <motion.button
+                key={s.slug}
+                onClick={() =>
+                  i === activeIdx
+                    ? navigate(`/archive/${s.slug}`)
+                    : setIdx(i)
+                }
+                aria-label={
+                  i === activeIdx
+                    ? `View ${s.brand} project`
+                    : `Show ${s.brand}`
+                }
+                animate={{
+                  x: `${off * 58}%`,
+                  rotateY: off * -32,
+                  scale: 1 - abs * 0.12,
+                  opacity: abs > 2 ? 0 : 1,
+                  zIndex: 10 - abs,
+                }}
+                transition={{ type: "spring", stiffness: 120, damping: 20 }}
+                className="absolute left-1/2 top-0 aspect-[1.35] h-full max-w-[86vw] -translate-x-1/2 cursor-pointer overflow-hidden rounded-3xl bg-[#012E56] text-left"
+              >
+                <img
+                  src={s.photo}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover"
+                  style={{ objectPosition: s.focus }}
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-t from-[#000509]/90 via-transparent to-transparent" />
+
+                <span className="absolute left-4 top-4 rounded-full bg-[#F7F7F7] px-3 py-1.5 text-sm font-bold text-[#000509]">
+                  {s.tag}
+                </span>
+
+                <div className="absolute inset-x-0 bottom-0 p-5 lg:p-8">
+                  <p className={`${display} text-[clamp(2rem,4vw,3.8rem)]`}>
+                    {s.brand}
+                  </p>
+
+                  <p className="mb-3 mt-4 text-xs font-bold uppercase tracking-wider text-[#F7F7F7]/70">
+                    Improvement by Auctus
+                  </p>
+
+                  <div className="grid grid-cols-3 gap-3 lg:gap-6">
+                    {s.metrics.map((m) => (
+                      <div key={m.l}>
+                        <p className={`${display} text-[clamp(1.7rem,3.4vw,3.6rem)] text-[#FF4C00]`}>
+                          {m.v}
+                        </p>
+                        <div className="mt-2 h-1.5 w-full bg-[#F7F7F7]/25">
+                          <div
+                            className="h-full bg-[#FF4C00]"
+                            style={{ width: `${meter(m.v)}%` }}
+                          />
+                        </div>
+                        <p className="mt-2 text-[11px] font-medium leading-tight text-[#F7F7F7] lg:text-sm">
+                          {m.l}
+                        </p>
                       </div>
-                      <p className="mt-2 text-[11px] font-medium leading-tight text-[#F7F7F7] lg:text-sm">{m.l}</p>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            </motion.button>
-          );
-        })}
-      </div>
+              </motion.button>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="mx-auto mt-14 flex h-64 max-w-3xl items-center justify-center px-6 text-center">
+          <p className="text-xl text-[#F7F7F7]/60">
+            Our featured projects are coming soon.
+          </p>
+        </div>
+      )}
 
       <div className="mt-12 flex flex-col items-center gap-5">
         <Btn to="/archive" tone="gold">See the archive</Btn>
@@ -238,6 +309,7 @@ function Featured() {
     </section>
   );
 }
+
 
 /* ------------------------------------------------------------------ */
 /* Services: horizontal cards                                          */

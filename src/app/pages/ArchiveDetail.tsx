@@ -1,22 +1,43 @@
 import { Link, useParams } from "react-router";
-import { cases, engines } from "../data";
+import { engines } from "../data";
+import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Btn, display, pad, serif } from "../ui";
 import { CTA } from "./Home";
 
 export default function ArchiveDetail() {
   const { slug } = useParams();
-  const i = cases.findIndex((c) => c.slug === slug);
+  const { cases, loading } = useSiteContent();
+
+  const i = cases.findIndex((item) => item.slug === slug);
   const c = cases[i];
+
+  if (loading) {
+    return (
+      <section className={`${pad} py-48`}>
+        <h1 className={`${display} text-6xl`}>Loading project...</h1>
+      </section>
+    );
+  }
+
   if (!c) {
     return (
       <section className={`${pad} py-48`}>
         <h1 className={`${display} text-6xl`}>Project not found</h1>
-        <div className="mt-8"><Btn to="/archive">Back to archive</Btn></div>
+        <div className="mt-8">
+          <Btn to="/archive">Back to archive</Btn>
+        </div>
       </section>
     );
   }
-  const next = cases[(i + 1) % cases.length];
-  const prev = cases[(i - 1 + cases.length) % cases.length];
+
+  const next = cases.length > 1
+    ? cases[(i + 1) % cases.length]
+    : undefined;
+
+  const prev = cases.length > 1
+    ? cases[(i - 1 + cases.length) % cases.length]
+    : undefined;
+
   const used = engines.filter((e) => c.engines.includes(e.key));
 
   return (
@@ -32,7 +53,12 @@ export default function ArchiveDetail() {
 
       <section className="px-3 pb-12 sm:px-5 lg:px-[2.3vw] lg:pb-16">
           <div className="mx-auto max-w-[1800px]">
-          <img src={c.photo} alt={c.brand} className={`aspect-[4/3] w-full rounded-3xl sm:aspect-[16/8] object-cover ${c.pos}`} />
+          <img
+            src={c.photo}
+            alt={c.brand}
+            className={`aspect-[4/3] w-full rounded-3xl object-cover sm:aspect-[16/8] ${c.pos}`}
+            style={{ objectPosition: c.focus }}
+          />
         </div>
       </section>
 
@@ -71,19 +97,30 @@ export default function ArchiveDetail() {
         </div>
       </section>
 
-      <section className={`${pad} pb-28`}>
-        <div className="mx-auto grid max-w-[1800px] gap-4 sm:grid-cols-2">
-          {[{ p: prev, label: "Previous project", arrow: "\u2190", dir: "" }, { p: next, label: "Next project", arrow: "\u2192", dir: "text-right" }].map(({ p, label, arrow, dir }) => (
-            <Link key={label} to={`/archive/${p.slug}`} className={`group flex items-center justify-between gap-4 rounded-2xl bg-[#000509] px-6 py-5 text-[#F7F7F7] transition-colors hover:bg-[#FF4C00] hover:text-[#000509] ${label === "Next project" ? "flex-row-reverse" : ""}`}>
-              <span className={dir}>
-                <span className={`${serif} block text-base`}>{label}</span>
-                <span className={`${display} block text-[clamp(1.5rem,2.4vw,2.5rem)]`}>{p.brand}</span>
-              </span>
-              <span className="text-2xl">{arrow}</span>
-            </Link>
-          ))}
-        </div>
-      </section>
+      {prev && next && (
+        <section className={`${pad} pb-28`}>
+          <div className="mx-auto grid max-w-[1800px] gap-4 sm:grid-cols-2">
+            {[
+              { p: prev, label: "Previous project", arrow: "\u2190", dir: "" },
+              { p: next, label: "Next project", arrow: "\u2192", dir: "text-right" },
+            ].map(({ p, label, arrow, dir }) => (
+              <Link
+                key={label}
+                to={`/archive/${p.slug}`}
+                className={`group flex items-center justify-between gap-4 rounded-2xl bg-[#000509] px-6 py-5 text-[#F7F7F7] transition-colors hover:bg-[#FF4C00] hover:text-[#000509] ${dir} ${label === "Next project" ? "flex-row-reverse" : ""}`}
+              >
+                <span>
+                  <span className={`${serif} block text-base`}>{label}</span>
+                  <span className={`${display} block text-[clamp(1.5rem,2.4vw,2.5rem)]`}>
+                    {p.brand}
+                  </span>
+                </span>
+                <span className="text-2xl">{arrow}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <CTA />
     </>
   );

@@ -1,11 +1,13 @@
 import { Link, useSearchParams } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
-import { cases, engines, type EngineKey } from "../data";
+import { engines, type EngineKey } from "../data";
+import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Eyebrow, PageHeader, display, pad, sans, serif } from "../ui";
 import { CTA } from "./Home";
 
 export default function Archive() {
+  const { cases } = useSiteContent();
   const [params, setParams] = useSearchParams();
   const q = params.get("engine");
   const f: EngineKey | "all" = engines.some((e) => e.key === q) ? (q as EngineKey) : "all";
@@ -46,7 +48,19 @@ export default function Archive() {
 
           <motion.div layout className="grid items-stretch gap-x-6 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             <AnimatePresence mode="popLayout">
-              {list.map((c) => (
+              {list.length === 0 ? (
+                <motion.div
+                  key="empty"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  className="col-span-full py-20 text-center"
+                >
+                  <p className={`${serif} text-2xl`}>
+                    No projects found.
+                  </p>
+                </motion.div>
+              ) : (
+                list.map((c) => (
                 <motion.div
                   layout
                   key={c.slug}
@@ -58,11 +72,17 @@ export default function Archive() {
                 >
                   <Link to={`/archive/${c.slug}`} className="group flex h-full flex-col">
                   <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#FF4C00]">
-                    <img src={c.photo} alt="" className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${c.pos}`} loading="lazy" />
+                    <img
+                      src={c.photo}
+                      alt=""
+                      className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${c.pos}`}
+                      style={{ objectPosition: c.focus }}
+                      loading="lazy"
+                    />
                     <span className={`${display} absolute left-4 top-4 grid size-14 place-items-center rounded-full bg-[#000509] text-2xl leading-none text-[#FF4C00]`}>{String(cases.indexOf(c) + 1).padStart(2, "0")}</span>
                     <div className="absolute bottom-4 left-4 flex flex-wrap gap-2">
                       {c.engines.map((k) => (
-                        <span key={k} className="rounded-full bg-[#F7F7F7] px-3 py-1.5 text-sm font-bold text-[#000509]">{engines.find((e) => e.key === k)!.alias}</span>
+                        <span key={k} className="rounded-full bg-[#F7F7F7] px-3 py-1.5 text-sm font-bold text-[#000509]">{engines.find((e) => e.key === k)?.alias ?? k}</span>
                       ))}
                     </div>
                     <span className="absolute bottom-4 right-4 grid size-12 -rotate-45 place-items-center rounded-2xl bg-[#F7F7F7] opacity-0 transition-all duration-300 group-hover:rotate-0 group-hover:opacity-100">
@@ -84,7 +104,8 @@ export default function Archive() {
                   </div>
                   </Link>
                 </motion.div>
-              ))}
+              ))
+            )}
             </AnimatePresence>
           </motion.div>
         </div>
