@@ -33,6 +33,14 @@ export interface CmsSiteContent {
   posts: CmsPost[];
 }
 
+export interface ContactPayload {
+  name: string;
+  brand: string;
+  email: string;
+  message: string;
+  consent: true;
+}
+
 const CMS_URL = (
   import.meta.env.VITE_CMS_URL || "http://localhost:3000"
 ).replace(/\/+$/, "");
@@ -60,4 +68,40 @@ export async function fetchSiteContent(): Promise<CmsSiteContent> {
   }
 
   return data as CmsSiteContent;
+}
+
+export async function submitContact(
+  payload: ContactPayload,
+): Promise<void> {
+  const response = await fetch(`${CMS_URL}/api/contact`, {
+    method: "POST",
+    headers: {
+      Accept: "application/json",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data: unknown = await response.json().catch(() => null);
+
+  if (response.status !== 201) {
+    const result = data as {
+      message?: string;
+      errors?: Record<string, string | string[]>;
+    } | null;
+
+    const firstError = result?.errors
+      ? Object.values(result.errors)[0]
+      : undefined;
+
+    const errorMessage = Array.isArray(firstError)
+      ? firstError[0]
+      : firstError;
+
+    throw new Error(
+      errorMessage ||
+        result?.message ||
+        `Unable to send your message (HTTP ${response.status}).`,
+    );
+  }
 }
