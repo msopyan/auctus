@@ -130,7 +130,6 @@ function Footer() {
       <div className="mx-auto mt-20 flex max-w-[1800px] flex-wrap justify-between gap-3 border-t border-[#F7F7F7]/20 py-5 text-sm text-[#F7F7F7]/75">
         <span>All Rights Reserved © Auctus {new Date().getFullYear()}</span>
         <span>360 Revenue Partner</span>
-        <span className="flex gap-6"><a href="#">Privacy Policy</a><a href="#">Terms</a></span>
       </div>
       <p aria-hidden className="select-none whitespace-nowrap text-center font-['Poppins',sans-serif] text-[24vw] font-extrabold leading-[0.74] tracking-[-0.05em] text-[#FF4C00]">
         AUCTUS

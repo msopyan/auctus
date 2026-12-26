@@ -1,6 +1,7 @@
 import mascotWheel from "../../assets/trail-mascot-2.png";
 import { motion } from "motion/react";
 import { engines } from "../data";
+import { useSeo } from "../hooks/useSeo";
 import { Alt, Br, Btn, Eyebrow, PageHeader, Reveal, display, pad, serif } from "../ui";
 import { EngineCard } from "../components/EngineCard";
 import { CTA } from "./Home";
@@ -24,6 +25,12 @@ function List({ items, soft }: { items: string[]; soft: string }) {
 }
 
 export default function Engines() {
+  useSeo({
+    title: "Our Engines",
+    description:
+      "Four connected revenue engines — media, social commerce, marketplace store operations, and C2C — built to turn demand into checkout.",
+    path: "/engines",
+  });
   return (
     <>
       <PageHeader

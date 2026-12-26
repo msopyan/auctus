@@ -91,27 +91,27 @@ const tones = {
 };
 
 /* rectangular button: colour sweep + text swap on hover, like the reference */
-export function Btn({ to, children, tone = "orange", small = false, onClick, type }: {
-  to?: string; children: string; tone?: keyof typeof tones; small?: boolean; onClick?: () => void; type?: "submit";
+export function Btn({ to, children, tone = "orange", small = false, onClick, type, disabled = false }: {
+  to?: string; children: string; tone?: keyof typeof tones; small?: boolean; onClick?: () => void; type?: "submit"; disabled?: boolean;
 }) {
   const t = tones[tone];
   const body = (
     <>
-      <span className={`absolute -left-[10%] bottom-0 h-full w-[120%] translate-y-[175%] rotate-[15deg] transition-transform duration-500 ease-out group-hover:translate-y-0 ${t.sweep}`} />
+      <span className={`absolute -left-[10%] bottom-0 h-full w-[120%] translate-y-[175%] rotate-[15deg] transition-transform duration-500 ease-out ${disabled ? "" : "group-hover:translate-y-0"} ${t.sweep}`} />
       <span className="relative grid overflow-hidden">
-        <span className="col-start-1 row-start-1 transition-transform duration-300 group-hover:-translate-y-full">{children}</span>
-        <span aria-hidden className="col-start-1 row-start-1 translate-y-full transition-transform duration-300 group-hover:translate-y-0">{children}</span>
+        <span className={`col-start-1 row-start-1 transition-transform duration-300 ${disabled ? "" : "group-hover:-translate-y-full"}`}>{children}</span>
+        <span aria-hidden className={`col-start-1 row-start-1 translate-y-full transition-transform duration-300 ${disabled ? "" : "group-hover:translate-y-0"}`}>{children}</span>
       </span>
       <span className={`relative grid place-items-center rounded-xl ${small ? "size-7" : "size-9"} ${t.icon}`}>
         <ArrowUpRight className="size-4" />
       </span>
     </>
   );
-  const cls = `group relative z-30 inline-flex items-center gap-4 overflow-hidden rounded-2xl ${small ? "h-12 pl-4 pr-2.5 text-sm" : "h-14 pl-6 pr-2.5 text-base"} font-bold ${sans} ${t.box} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4C00]`;
+  const cls = `group relative z-30 inline-flex items-center gap-4 overflow-hidden rounded-2xl ${small ? "h-12 pl-4 pr-2.5 text-sm" : "h-14 pl-6 pr-2.5 text-base"} font-bold ${sans} ${t.box} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FF4C00] disabled:cursor-not-allowed disabled:opacity-60`;
   return to ? (
     <Link to={to} className={cls} onClick={onClick}>{body}</Link>
   ) : (
-    <button type={type} onClick={onClick} className={cls}>{body}</button>
+    <button type={type} onClick={onClick} disabled={disabled} className={cls}>{body}</button>
   );
 }
 

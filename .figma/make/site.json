@@ -1,7 +1,12 @@
 {
-  "description": "Explore Auctus, a refreshed company website showcasing its brand, services, and company story through engaging content and design.",
+  "title": "Auctus — 360 Revenue Partner",
+  "description": "Auctus is a 360 revenue partner in Jakarta helping brands grow across media, social commerce, marketplace operations, and C2C channels.",
+  "language": "en",
   "robots": {
-    "index": false
+    "index": true
+  },
+  "openGraph": {
+    "image": "https://auctus.id/og-image.jpg"
   },
   "accessibility": {
     "addBypassLinks": false,

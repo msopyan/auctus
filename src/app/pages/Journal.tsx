@@ -3,11 +3,18 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
+import { useSeo } from "../hooks/useSeo";
 import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, PageHeader, display, pad, sans, serif } from "../ui";
 import { CTA } from "./Home";
 
 export default function Journal() {
+  useSeo({
+    title: "Journal",
+    description:
+      "Company updates, commerce insights, and growth playbooks from the Auctus team.",
+    path: "/journal",
+  });
   const { posts } = useSiteContent();
   const [f, setF] = useState("All");
 
@@ -81,7 +88,7 @@ export default function Journal() {
                       <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#FF4C00]">
                         <img
                           src={p.photo}
-                          alt=""
+                          alt={p.title}
                           className="h-full w-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                           loading="lazy"
                         />

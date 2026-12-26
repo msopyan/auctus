@@ -1,5 +1,6 @@
 
 import { Link, useParams } from "react-router";
+import { useSeo } from "../hooks/useSeo";
 import { useSiteContent } from "../hooks/useSiteContent";
 import { Btn, display, pad, serif } from "../ui";
 import { CTA } from "./Home";
@@ -10,6 +11,14 @@ export default function JournalDetail() {
 
   const i = posts.findIndex((post) => post.slug === slug);
   const p = posts[i];
+
+  useSeo({
+    title: p?.title ?? "Journal",
+    description: p?.excerpt,
+    path: slug ? `/journal/${slug}` : "/journal",
+    type: "article",
+    image: p?.photo,
+  });
 
   if (!p && loading) {
     return (
@@ -67,7 +76,7 @@ export default function JournalDetail() {
         <div className="mx-auto max-w-[1800px]">
           <img
             src={p.photo}
-            alt=""
+            alt={p.title}
             className="aspect-[4/3] w-full rounded-3xl object-cover object-center sm:aspect-[16/8]"
           />
         </div>

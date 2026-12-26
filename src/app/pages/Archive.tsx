@@ -2,11 +2,18 @@ import { Link, useSearchParams } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { engines, type EngineKey } from "../data";
+import { useSeo } from "../hooks/useSeo";
 import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Eyebrow, PageHeader, display, pad, sans, serif } from "../ui";
 import { CTA } from "./Home";
 
 export default function Archive() {
+  useSeo({
+    title: "Our Archive",
+    description:
+      "Case studies and measurable growth results from brands partnering with Auctus across Indonesia's digital commerce channels.",
+    path: "/archive",
+  });
   const { cases } = useSiteContent();
   const [params, setParams] = useSearchParams();
   const q = params.get("engine");
@@ -74,7 +81,7 @@ export default function Archive() {
                   <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-[#FF4C00]">
                     <img
                       src={c.photo}
-                      alt=""
+                      alt={`${c.brand} case study`}
                       className={`h-full w-full object-cover transition-transform duration-700 group-hover:scale-105 ${c.pos}`}
                       style={{ objectPosition: c.focus }}
                       loading="lazy"

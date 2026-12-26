@@ -1,9 +1,16 @@
 import mascotBoxes from "../../assets/trail-mascot-5.png";
 import { useState, type FormEvent } from "react";
+import { useSeo } from "../hooks/useSeo";
 import { submitContact } from "../services/cms";
 import { Alt, Btn, PageHeader, gradient, sans, display } from "../ui";
 
 export default function Contact() {
+  useSeo({
+    title: "Contact",
+    description:
+      "Tell us where your customers shop and what you want to grow. Get in touch with the Auctus team in Jakarta.",
+    path: "/contact",
+  });
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -17,6 +24,12 @@ export default function Contact() {
 
     const form = e.currentTarget;
     const formData = new FormData(form);
+
+    // Silently ignore submissions caught by the honeypot field.
+    if (String(formData.get("website") || "").trim() !== "") {
+      setSent(true);
+      return;
+    }
 
     setLoading(true);
     setError("");

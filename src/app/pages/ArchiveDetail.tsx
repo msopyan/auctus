@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router";
 import { engines } from "../data";
+import { useSeo } from "../hooks/useSeo";
 import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Btn, display, pad, serif } from "../ui";
 import { CTA } from "./Home";
@@ -11,7 +12,14 @@ export default function ArchiveDetail() {
   const i = cases.findIndex((item) => item.slug === slug);
   const c = cases[i];
 
-  if (loading) {
+  useSeo({
+    title: c ? `${c.brand} — Case Study` : "Case Study",
+    description: c?.headline,
+    path: slug ? `/archive/${slug}` : "/archive",
+    image: c?.photo,
+  });
+
+  if (!c && loading) {
     return (
       <section className={`${pad} py-48`}>
         <h1 className={`${display} text-6xl`}>Loading project...</h1>

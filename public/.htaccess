@@ -1,0 +1,16 @@
+# SPA fallback for Apache / LiteSpeed / Plesk hosting
+Options -MultiViews
+RewriteEngine On
+
+# Uncomment if you want to enforce HTTPS and non-www on the server:
+# RewriteCond %{HTTPS} off [OR]
+# RewriteCond %{HTTP_HOST} ^www\.auctus\.id$ [NC]
+# RewriteRule ^ https://auctus.id%{REQUEST_URI} [R=301,L]
+
+# Serve existing files and directories directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Route all other requests to the React SPA entry point
+RewriteRule ^ index.html [L]

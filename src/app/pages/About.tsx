@@ -2,6 +2,7 @@ import fullTeam from "../../assets/team/full-team.jpg";
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useInView } from "motion/react";
 import { Link } from "react-router";
+import { useSeo } from "../hooks/useSeo";
 import { engines, team } from "../data";
 import { Alt, Eyebrow, PageHeader, display, pad, sans, serif } from "../ui";
 import { CTA } from "./Home";
@@ -196,6 +197,12 @@ function Coverage() {
 }
 
 export default function About() {
+  useSeo({
+    title: "About Us",
+    description:
+      "Meet Auctus, the revenue arm of Unirama — a 360 revenue partner building brands, demand, commerce, and infrastructure across Indonesia.",
+    path: "/about",
+  });
   const rest = team.filter((m) => !m.lead);
   return (
     <>

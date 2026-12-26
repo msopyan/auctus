@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { EngineCard } from "../components/EngineCard";
 import { engines, img } from "../data";
+import { useSeo } from "../hooks/useSeo";
 import { useSiteContent } from "../hooks/useSiteContent";
 import { Alt, Br, Btn, Eyebrow, Reveal, display, gradient, pad, sans, serif } from "../ui";
 
@@ -252,7 +253,7 @@ function Featured() {
               >
                 <img
                   src={s.photo}
-                  alt=""
+                  alt={`${s.brand} case study`}
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{ objectPosition: s.focus }}
                 />
@@ -431,6 +432,7 @@ export function CTA() {
 }
 
 export default function Home() {
+  useSeo({ path: "/" });
   return (
     <>
       <Hero />
