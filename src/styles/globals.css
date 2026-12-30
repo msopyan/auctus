@@ -321,3 +321,38 @@ html {
     }
   }
 }
+
+/* Auctus motion & typography helpers (from theme.css, without overriding --font-size: 14px) */
+@keyframes auctus-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes auctus-float {
+  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+  50% { transform: translateY(-14px) rotate(1.5deg); }
+}
+@keyframes auctus-spin {
+  to { transform: rotate(360deg); }
+}
+.animate-auctus-marquee { animation: auctus-marquee 38s linear infinite; }
+.animate-auctus-float { animation: auctus-float 6s ease-in-out infinite; }
+.animate-auctus-spin { animation: auctus-spin 22s linear infinite; }
+html { scroll-behavior: smooth; }
+::selection { background: #012E56; color: #F7F7F7; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-auctus-marquee, .animate-auctus-float, .animate-auctus-spin { animation: none; }
+}
+
+/* Optical kerning across all text */
+html, body, * {
+  font-kerning: normal;
+  font-optical-sizing: auto;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3 { text-wrap: balance; }
+
+/* Mobile safety: never allow horizontal scroll */
+html, body { overflow-x: clip; max-width: 100%; }
+img { max-width: 100%; }
