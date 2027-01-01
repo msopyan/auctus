@@ -117,7 +117,7 @@ export function Btn({ to, children, tone = "orange", small = false, onClick, typ
 
 /* ---------- Logo ---------- */
 export function Logo({ className = "" }: { tone?: "color" | "white"; className?: string }) {
-  return <img src={auctusLogo} alt="Auctus" className={`h-7 w-auto ${className}`} />;
+  return <img src={auctusLogo} alt="Auctus" width={105} height={25} decoding="async" className={`h-7 w-auto ${className}`} />;
 }
 
 /* ---------- Hand-drawn doodles: loose black line, one orange accent ---------- */

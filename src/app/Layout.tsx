@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Outlet, Link, useLocation } from "react-router";
 import { motion } from "motion/react";
 import { Menu, X, ArrowUpRight } from "lucide-react";
@@ -150,7 +150,7 @@ export default function Layout() {
 
   // quick fade-in for every section and header on every page
   useEffect(() => {
-    const els = Array.from(document.querySelectorAll<HTMLElement>("main > * , main section, main header"));
+    const els = Array.from(document.querySelectorAll<HTMLElement>("main > * , main section, main header")).slice(1);
     if (!("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver(
       (entries) => {
@@ -175,8 +175,10 @@ export default function Layout() {
     <div className={`min-h-screen overflow-x-clip bg-[#F7F7F7] text-[#000509] antialiased ${sans}`}>
       <RoughFilter />
       <Nav />
-      <motion.main key={pathname} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}>
-        <Outlet />
+      <motion.main key={pathname} initial={false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+        <Suspense fallback={null}>
+          <Outlet />
+        </Suspense>
       </motion.main>
       <Footer />
     </div>

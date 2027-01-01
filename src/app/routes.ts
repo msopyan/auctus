@@ -1,13 +1,16 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router";
 import Layout from "./Layout";
 import Home from "./pages/Home";
-import About from "./pages/About";
-import Archive from "./pages/Archive";
-import Journal from "./pages/Journal";
-import ArchiveDetail from "./pages/ArchiveDetail";
-import JournalDetail from "./pages/JournalDetail";
-import Engines from "./pages/Engines";
-import Contact from "./pages/Contact";
+
+const About = lazy(() => import("./pages/About"));
+const Archive = lazy(() => import("./pages/Archive"));
+const ArchiveDetail = lazy(() => import("./pages/ArchiveDetail"));
+const Journal = lazy(() => import("./pages/Journal"));
+const JournalDetail = lazy(() => import("./pages/JournalDetail"));
+const Engines = lazy(() => import("./pages/Engines"));
+const Contact = lazy(() => import("./pages/Contact"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 export const router = createBrowserRouter([
   {
@@ -22,7 +25,7 @@ export const router = createBrowserRouter([
       { path: "journal/:slug", Component: JournalDetail },
       { path: "about", Component: About },
       { path: "contact", Component: Contact },
-      { path: "*", Component: Home },
+      { path: "*", Component: NotFound },
     ],
   },
 ]);

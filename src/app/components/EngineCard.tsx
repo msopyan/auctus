@@ -10,7 +10,7 @@ export function EngineCard({ e }: { e: (typeof engines)[number] }) {
         to={`/engines#${e.key}`}
         className="group relative block aspect-[3/5] h-full w-full overflow-hidden rounded-3xl bg-[#000509] text-[#F7F7F7]"
       >
-        <img src={e.photo} alt="" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+        <img src={e.photo} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#000509] via-[#000509]/30 to-transparent" />
         <span className={`${display} absolute left-5 top-5 text-3xl`}>{e.n}</span>
         <div className="absolute inset-x-0 bottom-0 p-5 lg:p-6">

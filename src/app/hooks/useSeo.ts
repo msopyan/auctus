@@ -13,6 +13,7 @@ interface SeoOptions {
   path?: string;
   type?: "website" | "article";
   image?: string;
+  noindex?: boolean;
 }
 
 function setMeta(selector: string, attr: "name" | "property", key: string, content: string) {
@@ -23,6 +24,10 @@ function setMeta(selector: string, attr: "name" | "property", key: string, conte
     document.head.appendChild(el);
   }
   el.setAttribute("content", content);
+}
+
+function removeMeta(selector: string) {
+  document.head.querySelector(selector)?.remove();
 }
 
 function setCanonical(url: string) {
@@ -46,6 +51,7 @@ export function useSeo({
   path = "/",
   type = "website",
   image = DEFAULT_OG_IMAGE,
+  noindex = false,
 }: SeoOptions = {}) {
   useEffect(() => {
     const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
@@ -55,6 +61,12 @@ export function useSeo({
 
     document.title = fullTitle;
     setCanonical(canonicalUrl);
+
+    if (noindex) {
+      setMeta('meta[name="robots"]', "name", "robots", "noindex, nofollow");
+    } else {
+      removeMeta('meta[name="robots"]');
+    }
 
     setMeta('meta[name="description"]', "name", "description", description);
     setMeta('meta[property="og:type"]', "property", "og:type", type);
@@ -67,5 +79,5 @@ export function useSeo({
     setMeta('meta[name="twitter:title"]', "name", "twitter:title", fullTitle);
     setMeta('meta[name="twitter:description"]', "name", "twitter:description", description);
     setMeta('meta[name="twitter:image"]', "name", "twitter:image", absoluteImage);
-  }, [title, description, path, type, image]);
+  }, [title, description, path, type, image, noindex]);
 }

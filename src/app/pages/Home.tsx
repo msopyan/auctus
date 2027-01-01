@@ -135,7 +135,7 @@ function Intro() {
           <Btn to="/about" tone="orange">More about us</Btn>
         </Reveal>
         <Reveal delay={0.15} className="lg:col-span-5">
-          <img src={mascotGravity} alt="Auctus mascot floating in zero gravity" className="aspect-square w-full scale-[1.15] object-contain drop-shadow-xl lg:aspect-auto lg:h-full" />
+          <img src={mascotGravity} alt="Auctus mascot floating in zero gravity" loading="lazy" decoding="async" className="aspect-square w-full scale-[1.15] object-contain drop-shadow-xl lg:aspect-auto lg:h-full" />
         </Reveal>
       </div>
     </section>
@@ -254,6 +254,8 @@ function Featured() {
                 <img
                   src={s.photo}
                   alt={`${s.brand} case study`}
+                  loading="lazy"
+                  decoding="async"
                   className="absolute inset-0 h-full w-full object-cover"
                   style={{ objectPosition: s.focus }}
                 />
@@ -381,7 +383,7 @@ function MarqueeRow({ logos, reverse = false, duration = 70 }: { logos: string[]
         <ul key={k} className="flex shrink-0 gap-3 pr-3 lg:gap-5 lg:pr-5" aria-hidden={k === 1}>
           {[...logos, ...logos].map((src, i) => (
             <li key={i} className="grid h-28 w-52 shrink-0 place-items-center rounded-2xl border border-[#000509]/10 bg-white px-8 lg:h-40 lg:w-72 lg:px-10">
-              <img src={src} alt={k === 0 ? "Partner logo" : ""} className="max-h-14 w-full object-contain lg:max-h-20" loading="lazy" />
+              <img src={src} alt={k === 0 ? "Partner logo" : ""} className="max-h-14 w-full object-contain lg:max-h-20" loading="lazy" decoding="async" />
             </li>
           ))}
         </ul>
